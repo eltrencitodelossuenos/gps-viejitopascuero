@@ -3,61 +3,52 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPS Viejito Pascuero - El Trencito de los Sueños</title>
+<title>GPS del Viejito Pascuero</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f4efe5;
-  color: #20262c;
-  text-align: center;
-}
-header {
-  background: #8d2025;
-  color: white;
-  padding: 22px 12px;
-}
-header h1 { margin: 5px; }
-header p { margin-bottom: 0; }
-.panel { padding: 15px; }
-#map {
-  height: 55vh;
-  min-height: 320px;
-  margin: 12px;
-  border: 4px solid #d7ad55;
-  border-radius: 12px;
-}
-button {
-  padding: 13px 18px;
-  margin: 6px;
-  border: 0;
-  border-radius: 8px;
-  background: #8d2025;
-  color: white;
-  font-size: 16px;
-}
-#estado { font-weight: bold; }
-.nota { font-size: 13px; padding: 10px; }
+body{margin:0;font-family:Arial;background:#f4efe5;color:#20262c;text-align:center}
+header{background:#8d2025;color:white;padding:22px 10px}
+h1{font-size:24px}
+main{padding:15px}
+#map{height:48vh;min-height:300px;margin:12px;border:4px solid #d7ad55;border-radius:12px}
+button{background:#8d2025;color:white;border:0;border-radius:8px;padding:13px;margin:5px;font-size:16px}
+input{padding:12px;margin:6px;width:85%;max-width:320px;box-sizing:border-box}
+#admin{display:none;background:#fff;padding:15px;border-radius:12px;margin:12px}
+#estado{font-weight:bold}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>🎅 GPS DEL VIEJITO PASCUERO 🚂</h1>
-  <p>El Trencito de los Sueños</p>
+<h1>🎅 GPS DEL VIEJITO PASCUERO 🚂</h1>
+<p>El Trencito de los Sueños</p>
 </header>
 
-<div class="panel">
-  <h2>¡Sigue nuestro recorrido!</h2>
-  <p id="estado">Conectando...</p>
-  <p id="mensaje">El Viejito Pascuero está en camino.</p>
-  <button onclick="iniciarTransmision()">📍 INICIAR GPS</button>
-  <button onclick="detenerTransmision()">DETENER GPS</button>
-  <p class="nota">La ubicación se actualizará mientras el teléfono transmisor esté conectado.</p>
-</div>
+<main>
+<h2>¡Sigue nuestro recorrido!</h2>
+<p id="estado">Conectando con el GPS...</p>
+<p id="mensaje">El Viejito Pascuero está en camino.</p>
 
 <div id="map"></div>
+
+<div id="login">
+<h3>Administración</h3>
+<input id="correo" type="email" placeholder="Correo administrador">
+<br>
+<input id="clave" type="password" placeholder="Contraseña de Supabase">
+<br>
+<button onclick="entrar()">Iniciar sesión</button>
+<p id="loginEstado"></p>
+</div>
+
+<div id="admin">
+<h3>Panel del administrador</h3>
+<p>GPS del tren</p>
+<button onclick="iniciarGPS()">📍 INICIAR TRANSMISIÓN</button>
+<button onclick="detenerGPS()">DETENER TRANSMISIÓN</button>
+<button onclick="salir()">CERRAR SESIÓN</button>
+</div>
+</main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -71,144 +62,171 @@ const supabase = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-const mapa = L.map("map").setView([-33.45, -70.66], 12);
+const mapa = L.map("map").setView([-33.45,-70.66],12);
 
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  attribution: "© OpenStreetMap"
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+  attribution:"© OpenStreetMap"
 }).addTo(mapa);
 
 let marcador = null;
 let relojGPS = null;
 
-async function cargarUbicacion() {
-  const { data, error } = await supabase
+function mostrarPosicion(lat,lon){
+  const punto=[lat,lon];
+  if(!marcador){
+    marcador=L.marker(punto).addTo(mapa);
+    marcador.bindPopup("🎅 ¡El Viejito Pascuero!");
+  }else{
+    marcador.setLatLng(punto);
+  }
+  mapa.setView(punto,16);
+}
+
+async function cargarUbicacion(){
+  const {data,error}=await supabase
     .from("gps_evento")
-    .select("*")
-    .limit(1)
+    .select("latitud,longitud,activo,mensaje")
+    .eq("id",true)
     .maybeSingle();
 
-  if (error) {
-    document.getElementById("estado").textContent =
+  if(error){
+    document.getElementById("estado").textContent=
       "No se pudo consultar el GPS.";
     return;
   }
 
-  if (!data) {
-    document.getElementById("estado").textContent =
-      "Todavía no hay un registro de ubicación.";
+  if(!data){
+    document.getElementById("estado").textContent=
+      "El seguimiento está pausado.";
     return;
   }
 
-  document.getElementById("mensaje").textContent =
+  document.getElementById("mensaje").textContent=
     data.mensaje || "El Viejito Pascuero está en camino.";
 
-  if (data.activo && data.latitude != null && data.longitude != null) {
-    const posicion = [data.latitude, data.longitude];
-
-    if (!marcador) {
-      marcador = L.marker(posicion).addTo(mapa);
-      marcador.bindPopup("🎅 ¡El Viejito Pascuero!");
-    } else {
-      marcador.setLatLng(posicion);
-    }
-
-    mapa.setView(posicion, 16);
-    document.getElementById("estado").textContent =
+  if(data.activo && data.latitud!==null && data.longitud!==null){
+    mostrarPosicion(data.latitud,data.longitud);
+    document.getElementById("estado").textContent=
       "🎄 ¡El tren está en camino!";
-  } else {
-    document.getElementById("estado").textContent =
+  }else{
+    document.getElementById("estado").textContent=
       "El seguimiento está pausado.";
   }
 }
 
-async function enviarUbicacion(posicion) {
-  const { data: fila, error: errorLectura } = await supabase
-    .from("gps_evento")
-    .select("id")
-    .limit(1)
-    .maybeSingle();
+async function entrar(){
+  const email=document.getElementById("correo").value.trim();
+  const password=document.getElementById("clave").value;
 
-  if (errorLectura || !fila) {
-    document.getElementById("estado").textContent =
-      "No se encontró el registro del GPS.";
+  document.getElementById("loginEstado").textContent="Ingresando...";
+
+  const {data,error}=await supabase.auth.signInWithPassword({
+    email:email,
+    password:password
+  });
+
+  if(error){
+    document.getElementById("loginEstado").textContent=
+      "No se pudo iniciar sesión. Revisa correo y contraseña.";
     return;
   }
 
-  const { error } = await supabase
-    .from("gps_evento")
-    .update({
-      latitude: posicion.coords.latitude,
-      longitude: posicion.coords.longitude,
-      precision_metros: posicion.coords.accuracy,
-      activo: true,
-      mensaje: "El Viejito Pascuero está en camino.",
-      actualizado_en: new Date().toISOString()
-    })
-    .eq("id", fila.id);
-
-  if (error) {
-    document.getElementById("estado").textContent =
-      "No se pudo enviar la ubicación. Revisa los permisos de Supabase.";
-  } else {
-    document.getElementById("estado").textContent =
-      "📍 GPS transmitiendo desde este teléfono.";
-  }
+  document.getElementById("login").style.display="none";
+  document.getElementById("admin").style.display="block";
+  document.getElementById("loginEstado").textContent="";
 }
 
-function iniciarTransmision() {
-  if (!navigator.geolocation) {
+async function iniciarGPS(){
+  const {data:{session}}=await supabase.auth.getSession();
+
+  if(!session){
+    alert("Primero debes iniciar sesión.");
+    return;
+  }
+
+  if(!navigator.geolocation){
     alert("Este teléfono no permite obtener ubicación GPS.");
     return;
   }
 
-  if (relojGPS !== null) return;
+  if(relojGPS!==null)return;
 
-  document.getElementById("estado").textContent =
+  document.getElementById("estado").textContent=
     "Solicitando permiso de ubicación...";
 
-  relojGPS = navigator.geolocation.watchPosition(
-    enviarUbicacion,
-    function(error) {
-      document.getElementById("estado").textContent =
-        "No se pudo obtener la ubicación. Revisa los permisos del teléfono.";
-      detenerTransmision();
+  relojGPS=navigator.geolocation.watchPosition(
+    async function(pos){
+      const {error}=await supabase
+        .from("gps_evento")
+        .update({
+          latitud:pos.coords.latitude,
+          longitud:pos.coords.longitude,
+          precision_metros:pos.coords.accuracy,
+          activo:true,
+          mensaje:"El Viejito Pascuero está en camino.",
+          actualizado_en:new Date().toISOString()
+        })
+        .eq("id",true);
+
+      if(error){
+        document.getElementById("estado").textContent=
+          "Error al enviar ubicación. Revisa los permisos.";
+      }else{
+        document.getElementById("estado").textContent=
+          "📍 Transmitiendo ubicación desde este teléfono.";
+      }
     },
-    {
-      enableHighAccuracy: true,
-      maximumAge: 5000,
-      timeout: 20000
-    }
+    function(){
+      alert("No se pudo obtener el GPS. Revisa los permisos de ubicación.");
+      detenerReloj();
+    },
+    {enableHighAccuracy:true,maximumAge:5000,timeout:20000}
   );
 }
 
-async function detenerTransmision() {
-  if (relojGPS !== null) {
+function detenerReloj(){
+  if(relojGPS!==null){
     navigator.geolocation.clearWatch(relojGPS);
-    relojGPS = null;
-  }
-
-  document.getElementById("estado").textContent =
-    "Transmisión detenida en este teléfono.";
-
-  const { data: fila } = await supabase
-    .from("gps_evento")
-    .select("id")
-    .limit(1)
-    .maybeSingle();
-
-  if (fila) {
-    await supabase
-      .from("gps_evento")
-      .update({
-        activo: false,
-        mensaje: "El recorrido está pausado."
-      })
-      .eq("id", fila.id);
+    relojGPS=null;
   }
 }
 
+async function detenerGPS(){
+  detenerReloj();
+
+  const {error}=await supabase
+    .from("gps_evento")
+    .update({
+      activo:false,
+      mensaje:"El recorrido está pausado."
+    })
+    .eq("id",true);
+
+  document.getElementById("estado").textContent=error?
+    "No se pudo detener el GPS en la base de datos.":
+    "Transmisión detenida.";
+}
+
+async function salir(){
+  detenerReloj();
+  await supabase.auth.signOut();
+  document.getElementById("admin").style.display="none";
+  document.getElementById("login").style.display="block";
+  document.getElementById("clave").value="";
+}
+
+supabase.auth.onAuthStateChange((event,session)=>{
+  if(session){
+    document.getElementById("login").style.display="none";
+    document.getElementById("admin").style.display="block";
+  }else{
+    document.getElementById("admin").style.display="none";
+    document.getElementById("login").style.display="block";
+  }
+});
+
 cargarUbicacion();
-setInterval(cargarUbicacion, 5000);
+setInterval(cargarUbicacion,5000);
 </script>
 </body>
 </html>
