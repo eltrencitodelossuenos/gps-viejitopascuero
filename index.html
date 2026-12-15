@@ -3,60 +3,184 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPS del Viejito Pascuero</title>
+<title>GPS Navideño - El Trencito de los Sueños</title>
+
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f4efe5;color:#20262c;text-align:center}
-header{background:#8d2025;color:white;padding:22px 10px;border-bottom:5px solid #d7ad55}
-h1{font-size:24px}
-main{padding:15px;max-width:850px;margin:auto}
-#map{height:50vh;min-height:300px;margin:12px auto;border:4px solid #d7ad55;border-radius:12px}
-button{background:#8d2025;color:white;border:0;border-radius:8px;padding:13px;margin:5px;font-size:16px}
-input{padding:12px;margin:6px;width:90%;max-width:320px;box-sizing:border-box}
-.panel{background:white;padding:15px;border-radius:12px;margin:12px auto}
+
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  color:#fff;
+  text-align:center;
+  background:linear-gradient(180deg,#071b35,#103d39);
+}
+
+header{
+  padding:25px 12px 20px;
+  background:linear-gradient(135deg,#8d101c,#c3232d,#74101a);
+  border-bottom:5px solid #e7bd55;
+  box-shadow:0 4px 15px #0007;
+}
+
+header h1{
+  margin:8px 0;
+  font-size:clamp(23px,5vw,34px);
+  color:#ffe6a0;
+  text-shadow:2px 3px 4px #400;
+}
+
+header p{
+  margin:8px 0 0;
+  font-size:17px;
+  font-weight:bold;
+}
+
+.decoracion{
+  font-size:25px;
+  letter-spacing:5px;
+}
+
+main{
+  max-width:900px;
+  margin:auto;
+  padding:15px;
+}
+
+.panel{
+  background:linear-gradient(145deg,#fffdf3,#f4e8ca);
+  color:#18352f;
+  padding:18px;
+  border-radius:16px;
+  margin:15px auto;
+  border:2px solid #d9b34f;
+  box-shadow:0 5px 14px #0005;
+}
+
+.panel h2,.panel h3{
+  color:#941c25;
+  margin-top:5px;
+}
+
+#estado{
+  color:#16734c;
+  font-weight:bold;
+  font-size:17px;
+}
+
+#mensaje{
+  font-size:16px;
+}
+
+#map{
+  height:55vh;
+  min-height:340px;
+  margin:16px auto;
+  border:5px solid #e4bd59;
+  border-radius:17px;
+  box-shadow:0 5px 18px #0008;
+  z-index:1;
+}
+
+button{
+  display:inline-block;
+  background:linear-gradient(135deg,#a81724,#710e18);
+  color:#fff;
+  border:2px solid #e8c45f;
+  border-radius:10px;
+  padding:14px 17px;
+  margin:7px 4px;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 3px 7px #0003;
+}
+
+button:active{transform:scale(.97)}
+
+input{
+  padding:13px;
+  margin:7px auto;
+  width:95%;
+  max-width:340px;
+  border:2px solid #d6b354;
+  border-radius:9px;
+  font-size:16px;
+}
+
 #admin{display:none}
-#estado{font-weight:bold}
-footer{padding:15px;color:#555}
+
+#loginEstado,#adminEstado{
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
+
+footer{
+  padding:22px 10px;
+  color:#ffe6a0;
+  font-size:14px;
+}
+
+.tren-marcador{
+  font-size:39px;
+  width:48px;
+  height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  filter:drop-shadow(2px 3px 2px #333);
+}
 </style>
 </head>
 
 <body>
+
 <header>
-<h1>🎅 GPS DEL VIEJITO PASCUERO 🚂</h1>
-<p>El Trencito de los Sueños</p>
+  <div class="decoracion">❄️ ⭐ 🎄 ⭐ ❄️</div>
+  <h1>🎅 GPS DEL VIEJITO PASCUERO</h1>
+  <p>🚂 El Trencito de los Sueños 🚂</p>
+  <div class="decoracion">🎁 ✨ 🎄 ✨ 🎁</div>
 </header>
 
 <main>
-<div class="panel">
-<h2>¡Sigue nuestro recorrido!</h2>
-<p id="estado">Conectando con el GPS...</p>
-<p id="mensaje">El Viejito Pascuero está en camino.</p>
-</div>
 
-<div id="map"></div>
+  <div class="panel">
+    <h2>🎄 ¡Sigue la magia de la Navidad! 🎄</h2>
+    <p id="estado">Conectando con el GPS...</p>
+    <p id="mensaje">El Viejito Pascuero está en camino.</p>
+    <p>🚂 ¡Mira dónde va nuestro tren navideño!</p>
+  </div>
 
-<div class="panel" id="login">
-<h3>🔐 Administración</h3>
-<input id="correo" type="email" placeholder="Correo administrador">
-<input id="clave" type="password" placeholder="Contraseña">
-<br>
-<button onclick="entrar()">INICIAR SESIÓN</button>
-<p id="loginEstado"></p>
-</div>
+  <div id="map"></div>
 
-<div class="panel" id="admin">
-<h3>🚂 Panel del administrador</h3>
-<p>Control de transmisión GPS</p>
-<button onclick="iniciarGPS()">📍 INICIAR TRANSMISIÓN</button>
-<button onclick="detenerGPS()">⏹ DETENER TRANSMISIÓN</button>
-<button onclick="salir()">CERRAR SESIÓN</button>
-<p id="adminEstado"></p>
-</div>
+  <div class="panel" id="login">
+    <h3>🔐 Administración</h3>
+    <p>Ingresa para controlar la transmisión GPS.</p>
+    <input id="correo" type="email" placeholder="Correo administrador">
+    <input id="clave" type="password" placeholder="Contraseña">
+    <br>
+    <button onclick="entrar()">🔑 INICIAR SESIÓN</button>
+    <p id="loginEstado"></p>
+  </div>
+
+  <div class="panel" id="admin">
+    <h3>🚂 Panel del administrador 🎄</h3>
+    <p>Control de transmisión GPS</p>
+    <button onclick="iniciarGPS()">📍 INICIAR TRANSMISIÓN</button>
+    <button onclick="detenerGPS()">⏹ DETENER TRANSMISIÓN</button>
+    <button onclick="salir()">CERRAR SESIÓN</button>
+    <p id="adminEstado"></p>
+  </div>
+
 </main>
 
-<footer>El Trencito de los Sueños · ¡Vive la magia de la Navidad!</footer>
+<footer>
+  🎄 El Trencito de los Sueños 🎄
+  <br>
+  ¡Vive la magia de la Navidad! ✨
+</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -68,11 +192,22 @@ const SUPABASE_KEY = "sb_publishable_nFhd673R3iG__qt4YkXJVg_azymrL8y";
 const cliente = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
-);const mapa = L.map("map").setView([-33.45,-70.66],12);
+);
+
+// MAPA
+const mapa = L.map("map").setView([-33.45,-70.66],12);
 
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
   attribution:"© OpenStreetMap"
 }).addTo(mapa);
+
+// MARCADOR DEL TREN
+const iconoTren = L.divIcon({
+  className:"",
+  html:'<div class="tren-marcador">🚂</div>',
+  iconSize:[48,48],
+  iconAnchor:[24,24]
+});
 
 let marcador = null;
 let relojGPS = null;
@@ -82,8 +217,11 @@ function mostrarPosicion(lat,lon){
   const punto = [lat,lon];
 
   if(!marcador){
-    marcador = L.marker(punto).addTo(mapa);
-    marcador.bindPopup("🎅 ¡El Viejito Pascuero!");
+    marcador = L.marker(punto,{
+      icon:iconoTren
+    }).addTo(mapa);
+
+    marcador.bindPopup("🎅 ¡El Viejito Pascuero va en camino! 🚂");
   }else{
     marcador.setLatLng(punto);
   }
@@ -94,6 +232,7 @@ function mostrarPosicion(lat,lon){
   }
 }
 
+// CONSULTAR UBICACIÓN
 async function cargarUbicacion(){
   const {data,error} = await cliente
     .from("gps_evento")
@@ -118,14 +257,16 @@ async function cargarUbicacion(){
 
   if(data.activo && data.latitud !== null && data.longitud !== null){
     mostrarPosicion(data.latitud,data.longitud);
+
     document.getElementById("estado").textContent =
       "🎄 ¡El tren está en camino!";
   }else{
     document.getElementById("estado").textContent =
-      "El seguimiento está pausado.";
+      "⏸ El seguimiento está pausado.";
   }
 }
 
+// INICIAR SESIÓN
 async function entrar(){
   const email = document.getElementById("correo").value.trim();
   const password = document.getElementById("clave").value;
@@ -144,10 +285,9 @@ async function entrar(){
   }
 
   document.getElementById("loginEstado").textContent = "";
-  document.getElementById("login").style.display = "none";
-  document.getElementById("admin").style.display = "block";
 }
 
+// INICIAR GPS
 async function iniciarGPS(){
   const {data:{session}} = await cliente.auth.getSession();
 
@@ -170,6 +310,7 @@ async function iniciarGPS(){
 
   relojGPS = navigator.geolocation.watchPosition(
     async function(pos){
+
       const {error} = await cliente
         .from("gps_evento")
         .update({
@@ -184,17 +325,28 @@ async function iniciarGPS(){
 
       if(error){
         document.getElementById("adminEstado").textContent =
-          "Error al enviar ubicación. Revisa los permisos.";
+          "Error al enviar ubicación. Revisa la conexión.";
       }else{
         document.getElementById("adminEstado").textContent =
-          "📍 ¡Transmitiendo ubicación desde este teléfono!";
+          "🎄 ¡Transmitiendo ubicación desde este teléfono!";
       }
     },
+
     function(error){
-      document.getElementById("adminEstado").textContent =
-        "No se pudo obtener el GPS. Revisa los permisos de ubicación.";
+      let mensaje = "No se pudo obtener la ubicación.";
+
+      if(error.code === 1){
+        mensaje = "Permiso de ubicación denegado. Revisa Chrome.";
+      }else if(error.code === 2){
+        mensaje = "No se pudo detectar la ubicación del teléfono.";
+      }else if(error.code === 3){
+        mensaje = "Se agotó el tiempo para obtener la ubicación.";
+      }
+
+      document.getElementById("adminEstado").textContent = mensaje;
       detenerReloj();
     },
+
     {
       enableHighAccuracy:true,
       maximumAge:5000,
@@ -210,6 +362,7 @@ function detenerReloj(){
   }
 }
 
+// DETENER GPS
 async function detenerGPS(){
   detenerReloj();
 
@@ -224,17 +377,19 @@ async function detenerGPS(){
   document.getElementById("adminEstado").textContent = error
     ? "No se pudo detener el GPS."
     : "Transmisión detenida.";
+
+  cargarUbicacion();
 }
 
+// CERRAR SESIÓN
 async function salir(){
   detenerReloj();
   await cliente.auth.signOut();
 
-  document.getElementById("admin").style.display = "none";
-  document.getElementById("login").style.display = "block";
   document.getElementById("clave").value = "";
 }
 
+// ESTADO DE SESIÓN
 cliente.auth.onAuthStateChange((event,session)=>{
   document.getElementById("admin").style.display =
     session ? "block" : "none";
@@ -243,8 +398,10 @@ cliente.auth.onAuthStateChange((event,session)=>{
     session ? "none" : "block";
 });
 
+// ACTUALIZAR MAPA
 cargarUbicacion();
 setInterval(cargarUbicacion,5000);
+
 </script>
 </body>
 </html>
