@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GPS del Viejito Pascuero</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5efe3;
+      color: #292929;
+      text-align: center;
+    }
+    header {
+      background: #8d2025;
+      color: white;
+      padding: 22px 12px;
+    }
+    h1 { margin: 5px; }
+    .panel { padding: 15px; }
+    #map {
+      height: 55vh;
+      min-height: 320px;
+      margin: 12px;
+      border: 4px solid #d7ad55;
+      border-radius: 12px;
+    }
+    button {
+      padding: 13px 20px;
+      margin: 6px;
+      border: 0;
+      border-radius: 8px;
+      background: #8d2025;
+      color: white;
+      font-size: 16px;
+    }
+    #estado { font-weight: bold; }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>🎅 GPS DEL VIEJITO PASCUERO 🚂</h1>
+    <p>El Trencito de los Sueños</p>
+  </header>
+
+  <div class="panel">
+    <p id="estado">Conectando al GPS...</p>
+    <p id="mensaje">El Viejito Pascuero está en camino.</p>
+    <button onclick="iniciarTransmision()">Iniciar transmisión</button>
+    <button onclick="detenerTransmision()">Detener transmisión</button>
+  </div>
+
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    // PEGA AQUÍ TU API URL Y TU CLAVE PÚBLICA
+    const SUPABASE_URL = "PEGA_AQUI_TU_API_URL";
+    const SUPABASE_KEY = "PEGA_AQUI_TU_CLAVE_SB_PUBLISHABLE";
+
+    const supabase = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const mapa = L.map("map").setView([-33.45, -70.66], 12);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "© OpenStreetMap"
+    }).addTo(mapa);
+
+    let marcador = null;
+    let relojGPS = null;
+
+    async function cargarUbicacion() {
+      const { data, error } = await supabase
+        .from("gps_evento")
+        .select("*")
+        .limit(1)
+        .maybeSingle();
+
+      if (error || !data) {
+        document.getElementById("estado").textContent =
+          "No se pudo conectar con la ubicación.";
+        return;
+      }
+
+      document.getElementById("mensaje").textContent =
+        data.mensaje || "El Viejito Pascuero está en camino.";
+
+      if (data.activo && data.latitude != null &&
+          data.longitude != null) {
+        const posicion = [data.latitude, data.longitude];
+
+        if (!marcador) {
+          marcador = L.marker(posicion).addTo(mapa);
+          marcador.bindPopup("🎅 ¡El Viejito Pascuero!");
+        } else {
+          marcador.setLatLng(posicion);
+        }
+
+        mapa.setView(posicion, 16);
+        document.getElementById("estado").textContent =
+          "🎄 ¡El tren está en camino!";
+      } else {
+        document.getElementById("estado").textContent =
+          "El seguimiento está pausado.";
+      }
+    }
+
+    function iniciarTransmision() {
+      if (!navigator.geolocation) {
+        alert("Este teléfono no permite obtener ubicación GPS.");
+        return;
+      }
+
+      if (relojGPS) return;
+
+      relojGPS = navigator.geolocation.watchPosition(
+        async function(posicion) {
+          const { data: fila, error: errorLectura } = await supabase
+            .from("gps_evento")
+            .select("id")
+            .limit(1)
+            .maybeSingle();
+
+          if (errorLectura || !fila) {
+            alert("No se encontró el registro del GPS.");
+            detenerTransmision();
+            return;
+          }
+
+          const { error } = await supabase
+            .from("gps_evento")
+            .update({
+              latitude: posicion.coords.latitude,
+              longitude: posicion.coords.longitude,
+              precision_metros: posicion.coords.accuracy,
+              activo: true,
+              mensaje: "El Viejito Pascuero está en camino.",
+              actualizado_en: new Date().toISOString()
+            })
+            .eq("id", fila.id);
+
+          if (error) {
+            document.getElementById("estado").textContent =
+              "No se pudo enviar la ubicación.";
+          } else {
+            document.getElementById("estado").textContent =
+              "📍 Transmitiendo ubicación desde este teléfono.";
+          }
+        },
+        function(error) {
+          alert("No se pudo obtener el GPS. Revisa los permisos de ubicación.");
+          detenerTransmision();
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
+      );
+    }
+
+    async function detenerTransmision() {
+      if (relojGPS) {
+        navigator.geolocation.clearWatch(relojGPS);
+        relojGPS = null;
+      }
+      document.getElementById("estado").textContent =
+        "Transmisión detenida en este teléfono.";
+    }
+
+    cargarUbicacion();
+    setInterval(cargarUbicacion, 5000);
+  </script>
+</body>
+</html>
