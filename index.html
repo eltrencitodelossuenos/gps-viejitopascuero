@@ -1,407 +1,424 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GPS Navideño - El Trencito de los Sueños</title>
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
 <style>
 *{box-sizing:border-box}
-
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  color:#fff;
-  text-align:center;
-  background:linear-gradient(180deg,#071b35,#103d39);
-}
-
-header{
-  padding:25px 12px 20px;
-  background:linear-gradient(135deg,#8d101c,#c3232d,#74101a);
-  border-bottom:5px solid #e7bd55;
-  box-shadow:0 4px 15px #0007;
-}
-
-header h1{
-  margin:8px 0;
-  font-size:clamp(23px,5vw,34px);
-  color:#ffe6a0;
-  text-shadow:2px 3px 4px #400;
-}
-
-header p{
-  margin:8px 0 0;
-  font-size:17px;
-  font-weight:bold;
-}
-
-.decoracion{
-  font-size:25px;
-  letter-spacing:5px;
-}
-
-main{
-  max-width:900px;
-  margin:auto;
-  padding:15px;
-}
-
-.panel{
-  background:linear-gradient(145deg,#fffdf3,#f4e8ca);
-  color:#18352f;
-  padding:18px;
-  border-radius:16px;
-  margin:15px auto;
-  border:2px solid #d9b34f;
-  box-shadow:0 5px 14px #0005;
-}
-
-.panel h2,.panel h3{
-  color:#941c25;
-  margin-top:5px;
-}
-
-#estado{
-  color:#16734c;
-  font-weight:bold;
-  font-size:17px;
-}
-
-#mensaje{
-  font-size:16px;
-}
-
-#map{
-  height:55vh;
-  min-height:340px;
-  margin:16px auto;
-  border:5px solid #e4bd59;
-  border-radius:17px;
-  box-shadow:0 5px 18px #0008;
-  z-index:1;
-}
-
-button{
-  display:inline-block;
-  background:linear-gradient(135deg,#a81724,#710e18);
-  color:#fff;
-  border:2px solid #e8c45f;
-  border-radius:10px;
-  padding:14px 17px;
-  margin:7px 4px;
-  font-size:15px;
-  font-weight:bold;
-  cursor:pointer;
-  box-shadow:0 3px 7px #0003;
-}
-
-button:active{transform:scale(.97)}
-
-input{
-  padding:13px;
-  margin:7px auto;
-  width:95%;
-  max-width:340px;
-  border:2px solid #d6b354;
-  border-radius:9px;
-  font-size:16px;
-}
-
-#admin{display:none}
-
-#loginEstado,#adminEstado{
-  font-weight:bold;
-  overflow-wrap:anywhere;
-}
-
-footer{
-  padding:22px 10px;
-  color:#ffe6a0;
-  font-size:14px;
-}
-
-.tren-marcador{
-  font-size:39px;
-  width:48px;
-  height:48px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  filter:drop-shadow(2px 3px 2px #333);
-}
+body{margin:0;font-family:Arial,sans-serif;color:white;text-align:center;background:linear-gradient(180deg,#071b35,#103d39)}
+header{padding:24px 10px;background:linear-gradient(135deg,#8d101c,#c3232d,#74101a);border-bottom:5px solid #e7bd55}
+header h1{color:#ffe6a0;font-size:clamp(23px,5vw,32px);margin:10px 0}
+header p{font-weight:bold}
+.decoracion{font-size:24px;letter-spacing:5px}
+main{max-width:900px;margin:auto;padding:14px}
+.panel{background:#fff9e9;color:#18352f;padding:18px;border-radius:16px;margin:15px auto;border:2px solid #d9b34f;box-shadow:0 5px 14px #0005}
+.panel h2,.panel h3{color:#941c25}
+#map{height:55vh;min-height:340px;margin:16px auto;border:5px solid #e4bd59;border-radius:17px;z-index:1}
+button{background:linear-gradient(135deg,#a81724,#710e18);color:white;border:2px solid #e8c45f;border-radius:10px;padding:14px 17px;margin:7px 4px;font-size:15px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+input{padding:13px;margin:7px auto;width:95%;max-width:340px;border:2px solid #d6b354;border-radius:9px;font-size:16px}
+#admin,#familia,#zonaEnlace{display:none}
+#enlaceGenerado{width:100%;max-width:100%;overflow-wrap:anywhere;background:#f1e5c7;padding:12px;border-radius:8px;color:#17352f;font-size:14px}
+#estado{font-weight:bold;color:#16734c;font-size:17px}
+.tren-marcador{font-size:40px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(2px 3px 2px #333)}
+footer{padding:22px 10px;color:#ffe6a0;font-size:14px}
 </style>
 </head>
-
 <body>
 
 <header>
-  <div class="decoracion">❄️ ⭐ 🎄 ⭐ ❄️</div>
-  <h1>🎅 GPS DEL VIEJITO PASCUERO</h1>
-  <p>🚂 El Trencito de los Sueños 🚂</p>
-  <div class="decoracion">🎁 ✨ 🎄 ✨ 🎁</div>
+ <div class="decoracion">❄️ ⭐ 🎄 ⭐ ❄️</div>
+ <h1>🎅 GPS DEL VIEJITO PASCUERO</h1>
+ <p>🚂 El Trencito de los Sueños 🚂</p>
+ <div class="decoracion">🎁 ✨ 🎄 ✨ 🎁</div>
 </header>
 
 <main>
+ <div class="panel">
+  <h2>🎄 ¡Sigue la magia de la Navidad! 🎄</h2>
+  <p id="estado">Conectando...</p>
+  <p id="mensaje">El Viejito Pascuero está en camino.</p>
+ </div>
 
-  <div class="panel">
-    <h2>🎄 ¡Sigue la magia de la Navidad! 🎄</h2>
-    <p id="estado">Conectando con el GPS...</p>
-    <p id="mensaje">El Viejito Pascuero está en camino.</p>
-    <p>🚂 ¡Mira dónde va nuestro tren navideño!</p>
+ <div id="map"></div>
+
+ <div class="panel" id="login">
+  <h3>🔐 Administración</h3>
+  <input id="correo" type="email" placeholder="Correo administrador">
+  <input id="clave" type="password" placeholder="Contraseña">
+  <br>
+  <button onclick="entrar()">🔑 INICIAR SESIÓN</button>
+  <p id="loginEstado"></p>
+ </div>
+
+ <div class="panel" id="admin">
+  <h3>🚂 Administración de eventos 🎄</h3>
+  <p>Crea un enlace nuevo para cada paseo.</p>
+  <button onclick="crearEvento()">✨ CREAR NUEVO EVENTO</button>
+
+  <div id="zonaEnlace">
+   <p><b>Enlace para compartir con las familias:</b></p>
+   <div id="enlaceGenerado"></div>
+   <button onclick="copiarEnlace()">📋 COPIAR ENLACE</button>
   </div>
 
-  <div id="map"></div>
+  <hr>
+  <h3>📍 Transmisión GPS</h3>
+  <button onclick="iniciarGPS()">▶ INICIAR TRANSMISIÓN</button>
+  <button onclick="finalizarEvento()">⏹ FINALIZAR EVENTO</button>
+  <p id="adminEstado"></p>
+  <button onclick="salir()">CERRAR SESIÓN</button>
+ </div>
 
-  <div class="panel" id="login">
-    <h3>🔐 Administración</h3>
-    <p>Ingresa para controlar la transmisión GPS.</p>
-    <input id="correo" type="email" placeholder="Correo administrador">
-    <input id="clave" type="password" placeholder="Contraseña">
-    <br>
-    <button onclick="entrar()">🔑 INICIAR SESIÓN</button>
-    <p id="loginEstado"></p>
-  </div>
-
-  <div class="panel" id="admin">
-    <h3>🚂 Panel del administrador 🎄</h3>
-    <p>Control de transmisión GPS</p>
-    <button onclick="iniciarGPS()">📍 INICIAR TRANSMISIÓN</button>
-    <button onclick="detenerGPS()">⏹ DETENER TRANSMISIÓN</button>
-    <button onclick="salir()">CERRAR SESIÓN</button>
-    <p id="adminEstado"></p>
-  </div>
-
+ <div class="panel" id="familia">
+  <h3>🎅 Estás siguiendo el recorrido</h3>
+  <p>Acompaña al Viejito Pascuero en su viaje navideño. 🚂</p>
+ </div>
 </main>
 
 <footer>
-  🎄 El Trencito de los Sueños 🎄
-  <br>
-  ¡Vive la magia de la Navidad! ✨
+ 🎄 El Trencito de los Sueños 🎄
+ <br>¡Vive la magia de la Navidad! ✨
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = "https://hsqsenrseujagrsntlve.supabase.co";
-const SUPABASE_KEY = "sb_publishable_nFhd673R3iG__qt4YkXJVg_azymrL8y";
+const SUPABASE_URL="https://hsqsenrseujagrsntlve.supabase.co";
+const SUPABASE_KEY="sb_publishable_nFhd673R3iG__qt4YkXJVg_azymrL8y";
+const cliente=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const cliente = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-// MAPA
-const mapa = L.map("map").setView([-33.45,-70.66],12);
-
+const mapa=L.map("map").setView([-33.45,-70.66],12);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-  attribution:"© OpenStreetMap"
+ attribution:"© OpenStreetMap"
 }).addTo(mapa);
 
-// MARCADOR DEL TREN
-const iconoTren = L.divIcon({
-  className:"",
-  html:'<div class="tren-marcador">🚂</div>',
-  iconSize:[48,48],
-  iconAnchor:[24,24]
+const iconoTren=L.divIcon({
+ className:"",
+ html:'<div class="tren-marcador">🚂</div>',
+ iconSize:[48,48],
+ iconAnchor:[24,24]
 });
 
-let marcador = null;
-let relojGPS = null;
-let primeraUbicacion = true;
+let marcador=null;
+let relojGPS=null;
+let eventoActual=null;
+let enlaceActual="";
+let primeraUbicacion=true;
+let consultaFamilia=null;
+
+const tokenFamilia=new URLSearchParams(location.search).get("evento");
 
 function mostrarPosicion(lat,lon){
-  const punto = [lat,lon];
+ const punto=[lat,lon];
 
-  if(!marcador){
-    marcador = L.marker(punto,{
-      icon:iconoTren
-    }).addTo(mapa);
+ if(!marcador){
+  marcador=L.marker(punto,{icon:iconoTren}).addTo(mapa);
+  marcador.bindPopup("🎅 ¡El Viejito Pascuero va en camino! 🚂");
+ }else{
+  marcador.setLatLng(punto);
+ }
 
-    marcador.bindPopup("🎅 ¡El Viejito Pascuero va en camino! 🚂");
-  }else{
-    marcador.setLatLng(punto);
-  }
-
-  if(primeraUbicacion){
-    mapa.setView(punto,16);
-    primeraUbicacion = false;
-  }
+ if(primeraUbicacion){
+  mapa.setView(punto,16);
+  primeraUbicacion=false;
+ }
 }
 
-// CONSULTAR UBICACIÓN
-async function cargarUbicacion(){
-  const {data,error} = await cliente
-    .from("gps_evento")
-    .select("latitud,longitud,activo,mensaje")
-    .eq("id",true)
-    .maybeSingle();
-
-  if(error){
-    document.getElementById("estado").textContent =
-      "No se pudo conectar con el GPS.";
-    return;
-  }
-
-  if(!data){
-    document.getElementById("estado").textContent =
-      "El seguimiento está pausado.";
-    return;
-  }
-
-  document.getElementById("mensaje").textContent =
-    data.mensaje || "El Viejito Pascuero está en camino.";
-
-  if(data.activo && data.latitud !== null && data.longitud !== null){
-    mostrarPosicion(data.latitud,data.longitud);
-
-    document.getElementById("estado").textContent =
-      "🎄 ¡El tren está en camino!";
-  }else{
-    document.getElementById("estado").textContent =
-      "⏸ El seguimiento está pausado.";
-  }
+function mostrarEnlace(){
+ if(!eventoActual)return;
+ enlaceActual=location.origin+location.pathname+"?evento="+eventoActual.token;
+ document.getElementById("zonaEnlace").style.display="block";
+ document.getElementById("enlaceGenerado").textContent=enlaceActual;
 }
 
-// INICIAR SESIÓN
 async function entrar(){
-  const email = document.getElementById("correo").value.trim();
-  const password = document.getElementById("clave").value;
+ const email=document.getElementById("correo").value.trim();
+ const password=document.getElementById("clave").value;
 
-  document.getElementById("loginEstado").textContent = "Ingresando...";
+ document.getElementById("loginEstado").textContent="Ingresando...";
 
-  const {error} = await cliente.auth.signInWithPassword({
-    email:email,
-    password:password
-  });
+ const {error}=await cliente.auth.signInWithPassword({
+  email:email,
+  password:password
+ });
 
-  if(error){
-    document.getElementById("loginEstado").textContent =
-      "No se pudo ingresar. Revisa tu correo y contraseña.";
-    return;
-  }
-
-  document.getElementById("loginEstado").textContent = "";
+ if(error){
+  document.getElementById("loginEstado").textContent=
+   "No se pudo ingresar. Revisa tu correo y contraseña.";
+ }
 }
 
-// INICIAR GPS
-async function iniciarGPS(){
-  const {data:{session}} = await cliente.auth.getSession();
+async function cargarEventoAdmin(){
+ const {data,error}=await cliente
+  .from("gps_eventos")
+  .select("id,token")
+  .eq("activo",true)
+  .order("creado_en",{ascending:false})
+  .limit(1)
+  .maybeSingle();
 
-  if(!session){
-    alert("Primero debes iniciar sesión.");
-    return;
+ if(error){
+  document.getElementById("adminEstado").textContent=
+   "No se pudo consultar el evento: "+error.message;
+  return;
+ }
+
+ if(data){
+  eventoActual=data;
+  mostrarEnlace();
+ }else{
+  eventoActual=null;
+  document.getElementById("zonaEnlace").style.display="none";
+ }
+}
+
+async function crearEvento(){
+ const {data:{session}}=await cliente.auth.getSession();
+
+ if(!session){
+  alert("Primero debes iniciar sesión.");
+  return;
+ }
+
+ if(relojGPS!==null){
+  alert("Finaliza la transmisión anterior antes de crear otro evento.");
+  return;
+ }
+
+ document.getElementById("adminEstado").textContent="Creando evento...";
+
+ // Desactivar eventos anteriores
+ const {error:errorAnterior}=await cliente
+  .from("gps_eventos")
+  .update({activo:false})
+  .eq("activo",true);
+
+ if(errorAnterior){
+  document.getElementById("adminEstado").textContent=
+   "No se pudieron cerrar los eventos anteriores: "+errorAnterior.message;
+  return;
+ }
+
+ const {data,error}=await cliente
+  .from("gps_eventos")
+  .insert({
+   activo:true,
+   mensaje:"El Viejito Pascuero está en camino."
+  })
+  .select("id,token")
+  .single();
+
+ if(error){
+  document.getElementById("adminEstado").textContent=
+   "No se pudo crear el evento: "+error.message;
+  return;
+ }
+
+ eventoActual=data;
+ mostrarEnlace();
+
+ document.getElementById("adminEstado").textContent=
+  "¡Nuevo evento creado! Ahora puedes iniciar la transmisión.";
+}
+
+async function copiarEnlace(){
+ if(!enlaceActual)return;
+
+ try{
+  await navigator.clipboard.writeText(enlaceActual);
+  document.getElementById("adminEstado").textContent=
+   "¡Enlace copiado! Ya puedes enviarlo por WhatsApp.";
+ }catch(error){
+  const campo=document.createElement("textarea");
+  campo.value=enlaceActual;
+  document.body.appendChild(campo);
+  campo.select();
+  const copiado=document.execCommand("copy");
+  campo.remove();
+
+  document.getElementById("adminEstado").textContent=copiado
+   ?"¡Enlace copiado!"
+   :"Mantén pulsado el enlace para copiarlo.";
+ }
+}
+
+function iniciarGPS(){
+ if(!eventoActual){
+  alert("Primero debes crear un nuevo evento.");
+  return;
+ }
+
+ if(relojGPS!==null)return;
+
+ if(!navigator.geolocation){
+  alert("Este teléfono no permite obtener ubicación GPS.");
+  return;
+ }
+
+ document.getElementById("adminEstado").textContent=
+  "Solicitando ubicación del teléfono...";
+
+ relojGPS=navigator.geolocation.watchPosition(
+  async function(pos){
+   const {error}=await cliente
+    .from("gps_eventos")
+    .update({
+     latitud:pos.coords.latitude,
+     longitud:pos.coords.longitude,
+     precision_metros:pos.coords.accuracy,
+     activo:true,
+     actualizado_en:new Date().toISOString()
+    })
+    .eq("id",eventoActual.id);
+
+   document.getElementById("adminEstado").textContent=error
+    ?"Error al enviar ubicación: "+error.message
+    :"🎄 ¡Transmitiendo! El tren está compartiendo su ubicación.";
+  },
+
+  function(error){
+   let mensaje="No se pudo obtener la ubicación.";
+   if(error.code===1)mensaje="Permiso de ubicación denegado. Revisa Chrome.";
+   if(error.code===2)mensaje="No se pudo detectar la ubicación.";
+   if(error.code===3)mensaje="Se agotó el tiempo de espera.";
+
+   document.getElementById("adminEstado").textContent=mensaje;
+   detenerReloj();
+  },
+
+  {
+   enableHighAccuracy:true,
+   maximumAge:5000,
+   timeout:20000
   }
-
-  if(!navigator.geolocation){
-    alert("Este teléfono no permite obtener ubicación GPS.");
-    return;
-  }
-
-  if(relojGPS !== null){
-    return;
-  }
-
-  document.getElementById("adminEstado").textContent =
-    "Solicitando permiso de ubicación...";
-
-  relojGPS = navigator.geolocation.watchPosition(
-    async function(pos){
-
-      const {error} = await cliente
-        .from("gps_evento")
-        .update({
-          latitud:pos.coords.latitude,
-          longitud:pos.coords.longitude,
-          precision_metros:pos.coords.accuracy,
-          activo:true,
-          mensaje:"El Viejito Pascuero está en camino.",
-          actualizado_en:new Date().toISOString()
-        })
-        .eq("id",true);
-
-      if(error){
-        document.getElementById("adminEstado").textContent =
-          "Error al enviar ubicación. Revisa la conexión.";
-      }else{
-        document.getElementById("adminEstado").textContent =
-          "🎄 ¡Transmitiendo ubicación desde este teléfono!";
-      }
-    },
-
-    function(error){
-      let mensaje = "No se pudo obtener la ubicación.";
-
-      if(error.code === 1){
-        mensaje = "Permiso de ubicación denegado. Revisa Chrome.";
-      }else if(error.code === 2){
-        mensaje = "No se pudo detectar la ubicación del teléfono.";
-      }else if(error.code === 3){
-        mensaje = "Se agotó el tiempo para obtener la ubicación.";
-      }
-
-      document.getElementById("adminEstado").textContent = mensaje;
-      detenerReloj();
-    },
-
-    {
-      enableHighAccuracy:true,
-      maximumAge:5000,
-      timeout:20000
-    }
-  );
+ );
 }
 
 function detenerReloj(){
-  if(relojGPS !== null){
-    navigator.geolocation.clearWatch(relojGPS);
-    relojGPS = null;
-  }
+ if(relojGPS!==null){
+  navigator.geolocation.clearWatch(relojGPS);
+  relojGPS=null;
+ }
 }
 
-// DETENER GPS
-async function detenerGPS(){
-  detenerReloj();
+async function finalizarEvento(){
+ if(!eventoActual){
+  alert("No hay un evento activo.");
+  return;
+ }
 
-  const {error} = await cliente
-    .from("gps_evento")
-    .update({
-      activo:false,
-      mensaje:"El recorrido está pausado."
-    })
-    .eq("id",true);
+ if(!confirm("¿Quieres finalizar este evento? El enlace dejará de mostrar la ubicación.")){
+  return;
+ }
 
-  document.getElementById("adminEstado").textContent = error
-    ? "No se pudo detener el GPS."
-    : "Transmisión detenida.";
+ detenerReloj();
 
-  cargarUbicacion();
+ const {error}=await cliente
+  .from("gps_eventos")
+  .update({activo:false})
+  .eq("id",eventoActual.id);
+
+ if(error){
+  document.getElementById("adminEstado").textContent=
+   "No se pudo finalizar: "+error.message;
+  return;
+ }
+
+ eventoActual=null;
+ enlaceActual="";
+ document.getElementById("zonaEnlace").style.display="none";
+ document.getElementById("adminEstado").textContent=
+  "Evento finalizado. El enlace anterior ya no muestra el recorrido.";
 }
 
-// CERRAR SESIÓN
 async function salir(){
-  detenerReloj();
-  await cliente.auth.signOut();
-
-  document.getElementById("clave").value = "";
+ detenerReloj();
+ await cliente.auth.signOut();
+ document.getElementById("clave").value="";
 }
 
-// ESTADO DE SESIÓN
-cliente.auth.onAuthStateChange((event,session)=>{
-  document.getElementById("admin").style.display =
-    session ? "block" : "none";
+async function consultarFamilia(){
+ if(!tokenFamilia)return;
 
-  document.getElementById("login").style.display =
-    session ? "none" : "block";
+ const {data,error}=await cliente.rpc("obtener_evento_gps",{
+  p_token:tokenFamilia
+ });
+
+ if(error){
+  document.getElementById("estado").textContent=
+   "No se pudo consultar el recorrido. Intenta nuevamente.";
+  return;
+ }
+
+ const fila=Array.isArray(data)?data[0]:data;
+
+ if(!fila){
+  document.getElementById("estado").textContent=
+   "Este evento ha finalizado o el enlace no es válido.";
+  document.getElementById("mensaje").textContent=
+   "Gracias por acompañar al Viejito Pascuero. 🎄";
+  return;
+ }
+
+ document.getElementById("mensaje").textContent=
+  fila.mensaje||"El Viejito Pascuero está en camino.";
+
+ if(fila.latitud!==null && fila.longitud!==null){
+  mostrarPosicion(fila.latitud,fila.longitud);
+  document.getElementById("estado").textContent=
+   "🎄 ¡El tren está en camino!";
+ }else{
+  document.getElementById("estado").textContent=
+   "🎅 El evento está preparado. Esperando la salida del tren...";
+ }
+}
+
+function prepararPantalla(){
+ if(tokenFamilia){
+  document.getElementById("login").style.display="none";
+  document.getElementById("admin").style.display="none";
+  document.getElementById("familia").style.display="block";
+  document.getElementById("estado").textContent=
+   "Conectando con el recorrido...";
+  consultarFamilia();
+  consultaFamilia=setInterval(consultarFamilia,5000);
+ }else{
+  cliente.auth.getSession().then(async ({data})=>{
+   if(data.session){
+    document.getElementById("login").style.display="none";
+    document.getElementById("admin").style.display="block";
+    await cargarEventoAdmin();
+   }else{
+    document.getElementById("login").style.display="block";
+    document.getElementById("admin").style.display="none";
+   }
+  });
+ }
+}
+
+cliente.auth.onAuthStateChange((event,session)=>{
+ if(tokenFamilia)return;
+
+ document.getElementById("admin").style.display=
+  session?"block":"none";
+ document.getElementById("login").style.display=
+  session?"none":"block";
+
+ if(session){
+  cargarEventoAdmin();
+ }else{
+  eventoActual=null;
+  enlaceActual="";
+  document.getElementById("zonaEnlace").style.display="none";
+ }
 });
 
-// ACTUALIZAR MAPA
-cargarUbicacion();
-setInterval(cargarUbicacion,5000);
-
+prepararPantalla();
 </script>
 </body>
 </html>
