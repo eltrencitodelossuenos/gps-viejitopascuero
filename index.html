@@ -4,757 +4,196 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102d25">
-<meta name="description" content="Sigue en vivo el recorrido navideño de El Trencito de los Sueños">
 <title>GPS Navideño - El Trencito de los Sueños</title>
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
 <style>
-*{box-sizing:border-box}
-
-body{
- margin:0;
- font-family:Arial,sans-serif;
- color:white;
- text-align:center;
- background:linear-gradient(180deg,#071b35,#103d39);
-}
-
-header{
- padding:24px 10px;
- background:linear-gradient(135deg,#8d101c,#c3232d,#74101a);
- border-bottom:5px solid #e7bd55;
- box-shadow:0 5px 18px #0006;
-}
-
-.logo-principal{
- display:block;
- max-width:190px;
- max-height:125px;
- width:auto;
- height:auto;
- object-fit:contain;
- margin:0 auto 12px;
- filter:drop-shadow(0 3px 5px #0008);
-}
-
-header h1{
- color:#ffe6a0;
- font-family:Georgia,serif;
- font-size:clamp(23px,5vw,32px);
- margin:10px 0;
- text-shadow:2px 2px 4px #0008;
-}
-
-header p{font-weight:bold}
-.decoracion{font-size:24px;letter-spacing:5px}
-
-main{
- max-width:900px;
- margin:auto;
- padding:14px;
-}
-
-.panel{
- background:#fff9e9;
- color:#18352f;
- padding:18px;
- border-radius:16px;
- margin:15px auto;
- border:2px solid #d9b34f;
- box-shadow:0 5px 14px #0005;
-}
-
-.panel h2,.panel h3{
- color:#941c25;
- font-family:Georgia,serif;
-}
-
-#map{
- height:55vh;
- min-height:340px;
- margin:16px auto;
- border:5px solid #e4bd59;
- border-radius:17px;
- z-index:1;
- overflow:hidden;
-}
-
-button{
- background:linear-gradient(135deg,#a81724,#710e18);
- color:white;
- border:2px solid #e8c45f;
- border-radius:10px;
- padding:14px 17px;
- margin:7px 4px;
- font-size:15px;
- font-weight:bold;
- cursor:pointer;
- box-shadow:0 3px 8px #0003;
-}
-
-button:active{transform:scale(.98)}
-button:disabled{opacity:.5;cursor:not-allowed}
-
-input{
- padding:13px;
- margin:7px auto;
- width:95%;
- max-width:340px;
- border:2px solid #d6b354;
- border-radius:9px;
- font-size:16px;
-}
-
-#admin,#familia,#zonaEnlace{display:none}
-
-#enlaceGenerado{
- width:100%;
- max-width:100%;
- overflow-wrap:anywhere;
- background:#f1e5c7;
- padding:12px;
- border-radius:8px;
- color:#17352f;
- font-size:14px;
- user-select:all;
-}
-
-#estado{
- font-weight:bold;
- color:#16734c;
- font-size:17px;
- overflow-wrap:anywhere;
-}
-
-#loginEstado,#adminEstado{
- overflow-wrap:anywhere;
- font-weight:bold;
-}
-
-.tren-marcador{
- font-size:40px;
- width:48px;
- height:48px;
- display:flex;
- align-items:center;
- justify-content:center;
- filter:drop-shadow(2px 3px 2px #333);
-}
-
-footer{
- padding:22px 10px;
- color:#ffe6a0;
- font-size:14px;
-}
-
-@media(max-width:480px){
- main{padding:10px}
- .panel{padding:16px 12px}
- #map{height:52vh;min-height:320px}
- button{max-width:100%}
- .logo-principal{max-width:160px;max-height:110px}
-}
+:root{--verde:#102d25;--verde2:#194638;--rojo:#9b252b;--dorado:#e0bd68;--crema:#fff8e9;--texto:#27312b}
+*{box-sizing:border-box}body{margin:0;background:#f3ead8;color:var(--texto);font-family:Georgia,serif}
+header{background:linear-gradient(135deg,var(--verde),#1b4938);color:var(--crema);text-align:center;padding:18px 14px;border-bottom:5px solid var(--dorado)}
+.logo{width:92px;height:92px;object-fit:contain;background:#fff;border-radius:50%;padding:5px}
+h1{font-size:clamp(22px,5vw,32px);margin:8px 0 3px;color:var(--dorado)}header p{margin:4px}
+main{max-width:850px;margin:18px auto;padding:0 12px}
+.panel{background:var(--crema);border:2px solid var(--dorado);border-radius:15px;padding:16px;margin-bottom:14px;box-shadow:0 4px 14px #33241118}
+h2{color:var(--verde);margin:0 0 12px;font-size:21px}
+label{display:block;font-weight:bold;margin:10px 0 5px}
+input,textarea{width:100%;padding:12px;border:1px solid #b9aa8c;border-radius:8px;font-size:16px;background:white}
+button{border:0;border-radius:9px;padding:12px 15px;font-size:15px;font-weight:bold;cursor:pointer;margin:5px 3px 2px;background:var(--rojo);color:white}
+button.secondary{background:var(--verde2)}button.gold{background:#b58a31;color:#17140d}button:disabled{opacity:.55}
+#map{height:430px;width:100%;border:3px solid var(--dorado);border-radius:12px;z-index:1}
+.status{padding:11px;border-radius:8px;background:#eee4ce;margin:10px 0;font-weight:bold}
+.small{font-size:13px;opacity:.8}.hidden{display:none!important}.linkbox{overflow-wrap:anywhere;background:#fff;padding:10px;border-radius:8px;border:1px dashed #aa8e4d}
+.train-icon{font-size:34px;line-height:38px;text-align:center}
+@media(max-width:550px){#map{height:58vh;min-height:330px}button{width:calc(50% - 10px)}}
 </style>
 </head>
-
 <body>
-
 <header>
- <div class="decoracion">❄️ ⭐ 🎄 ⭐ ❄️</div>
-
- <img
-  class="logo-principal"
-  src="https://hsqsenrseujagrsntlve.supabase.co/storage/v1/object/public/galeria/branding/logo"
-  alt="Logo El Trencito de los Sueños"
-  onerror="this.style.display='none'"
- >
-
- <h1>🎅 GPS DEL VIEJITO PASCUERO</h1>
- <p>🚂 El Trencito de los Sueños 🚂</p>
-
- <div class="decoracion">🎁 ✨ 🎄 ✨ 🎁</div>
+<img class="logo" src="https://hsqsenrseujagrsntlve.supabase.co/storage/v1/object/public/galeria/branding/logo" alt="El Trencito de los Sueños" onerror="this.style.display='none'">
+<h1>🎄 GPS Navideño 🚂</h1><p>El Trencito de los Sueños</p>
 </header>
-
 <main>
-
- <div class="panel">
-  <h2>🎄 ¡Sigue la magia de la Navidad! 🎄</h2>
-  <p id="estado">Conectando...</p>
-  <p id="mensaje">El Viejito Pascuero está en camino.</p>
- </div>
-
- <div id="map"></div>
-
- <div class="panel" id="login">
-  <h3>🔐 Administración</h3>
-
-  <input id="correo" type="email" placeholder="Correo administrador" autocomplete="username">
-  <input id="clave" type="password" placeholder="Contraseña" autocomplete="current-password">
-
-  <br>
-
-  <button id="btnLogin" onclick="entrar()">🔑 INICIAR SESIÓN</button>
-  <p id="loginEstado"></p>
- </div>
-
- <div class="panel" id="admin">
-  <h3>🚂 Administración de eventos 🎄</h3>
-
-  <p>Crea un enlace nuevo para cada paseo.</p>
-
-  <button onclick="crearEvento()">✨ CREAR NUEVO EVENTO</button>
-
-  <div id="zonaEnlace">
-   <p><b>Enlace para compartir con las familias:</b></p>
-   <div id="enlaceGenerado"></div>
-   <button onclick="copiarEnlace()">📋 COPIAR ENLACE</button>
-  </div>
-
-  <hr>
-
-  <h3>📍 Transmisión GPS</h3>
-
-  <button id="btnIniciar" onclick="iniciarGPS()">▶ INICIAR TRANSMISIÓN</button>
-  <button onclick="finalizarEvento()">⏹ FINALIZAR EVENTO</button>
-
-  <p id="adminEstado"></p>
-
-  <button onclick="salir()">CERRAR SESIÓN</button>
- </div>
-
- <div class="panel" id="familia">
-  <h3>🎅 Estás siguiendo el recorrido</h3>
-  <p>Acompaña al Viejito Pascuero en su viaje navideño. 🚂</p>
- </div>
-
+<section id="adminPanel" class="panel">
+<h2>Administración del recorrido</h2>
+<div id="loginBox">
+<label for="email">Correo administrador</label><input id="email" type="email" autocomplete="username" placeholder="Correo">
+<label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" placeholder="Contraseña">
+<button id="loginBtn" onclick="iniciarSesion()">Ingresar</button>
+</div>
+<div id="adminControls" class="hidden">
+<label for="mensaje">Mensaje para las familias</label><textarea id="mensaje" rows="2" placeholder="¡El tren ya está en camino!"></textarea>
+<div>
+<button onclick="crearEvento()">Crear evento</button>
+<button class="secondary" onclick="iniciarGPS()">Iniciar GPS</button>
+<button class="gold" onclick="finalizarEvento()">Finalizar evento</button>
+<button class="secondary" onclick="cerrarSesion()">Salir</button>
+</div>
+<div id="eventoInfo" class="status">Crea un evento para comenzar.</div>
+<div id="shareArea" class="hidden"><b>Enlace para compartir con las familias:</b><div id="shareLink" class="linkbox"></div><button class="secondary" onclick="copiarEnlace()">Copiar enlace</button></div>
+</div>
+</section>
+<section id="familyPanel" class="panel hidden">
+<h2>🎅 Sigue el recorrido del tren</h2>
+<div id="familyStatus" class="status">Buscando evento…</div>
+<div id="familyMessage"></div>
+</section>
+<section class="panel">
+<h2>📍 Ubicación en vivo</h2>
+<div id="map"></div>
+<button class="gold" onclick="centrarMapa()">📍 CENTRAR</button>
+<p class="small">La ubicación se actualiza automáticamente cuando el GPS está transmitiendo.</p>
+</section>
 </main>
-
-<footer>
- 🎄 El Trencito de los Sueños 🎄
- <br>
- ¡Vive la magia de la Navidad! ✨
-</footer>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-"use strict";
-
-/* CONEXIÓN SUPABASE */
-
 const SUPABASE_URL="https://hsqsenrseujagrsntlve.supabase.co";
 const SUPABASE_KEY="sb_publishable_nFhd673R3iG__qt4YkXJVg_azymrL8y";
-
-const cliente=window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
-
-/* MAPA */
-
-const mapa=L.map("map").setView([-33.45,-70.66],12);
-
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
- attribution:"© OpenStreetMap"
-}).addTo(mapa);
-
-const iconoTren=L.divIcon({
- className:"",
- html:'<div class="tren-marcador">🚂</div>',
- iconSize:[48,48],
- iconAnchor:[24,24]
-});
-
-/* VARIABLES */
-
-let marcador=null;
-let relojGPS=null;
-let eventoActual=null;
-let enlaceActual="";
-let primeraUbicacion=true;
-let consultaFamilia=null;
-let consultaEnCurso=false;
-let actualizacionGPS=false;
-let finalizando=false;
-
-const tokenFamilia=new URLSearchParams(location.search).get("evento");
-
-/* FUNCIONES GENERALES */
-
-function mostrarEstado(texto){
- document.getElementById("estado").textContent=texto;
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const params=new URLSearchParams(location.search);
+const tokenFamilia=params.get("evento");
+let usuario=null,eventoActual=null,watchId=null,pollId=null,marcador=null,precisionCirculo=null,ultimaPosicion=null,primeraUbicacion=false;
+const mapa=L.map("map").setView([-33.4489,-70.6693],13);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(mapa);
+const tren=L.divIcon({className:"",html:'<div class="train-icon">🚂</div>',iconSize:[42,42],iconAnchor:[21,21]});
+function estadoAdmin(t){document.getElementById("eventoInfo").textContent=t}
+function estadoFamilia(t){document.getElementById("familyStatus").textContent=t}
+function mostrarPosicion(lat,lon,precision){
+  lat=Number(lat);lon=Number(lon);if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
+  ultimaPosicion={lat,lon};
+  if(!marcador)marcador=L.marker([lat,lon],{icon:tren}).addTo(mapa);
+  else marcador.setLatLng([lat,lon]);
+  if(precisionCirculo)mapa.removeLayer(precisionCirculo);
+  if(Number(precision)>0)precisionCirculo=L.circle([lat,lon],{radius:Number(precision),color:"#b58a31",fillOpacity:.10,weight:1}).addTo(mapa);
+  if(!primeraUbicacion){mapa.setView([lat,lon],17);primeraUbicacion=true}
 }
-
-function mostrarPosicion(lat,lon){
- const punto=[lat,lon];
-
- if(!marcador){
-  marcador=L.marker(punto,{icon:iconoTren}).addTo(mapa);
-  marcador.bindPopup("🎅 ¡El Viejito Pascuero va en camino! 🚂");
- }else{
-  marcador.setLatLng(punto);
- }
-
- if(primeraUbicacion){
-  mapa.setView(punto,16);
-  primeraUbicacion=false;
- }
+function centrarMapa(){
+  if(!ultimaPosicion){alert("Todavía no recibimos una ubicación GPS.");return}
+  mapa.setView([ultimaPosicion.lat,ultimaPosicion.lon],17,{animate:true});
+  if(marcador)marcador.openPopup();
 }
-
-function mostrarEnlace(){
- if(!eventoActual)return;
-
- enlaceActual=
-  location.origin+
-  location.pathname+
-  "?evento="+encodeURIComponent(eventoActual.token);
-
- document.getElementById("zonaEnlace").style.display="block";
- document.getElementById("enlaceGenerado").textContent=enlaceActual;
+function modoFamilia(){
+  document.getElementById("adminPanel").classList.add("hidden");
+  document.getElementById("familyPanel").classList.remove("hidden");
+  estadoFamilia("Buscando evento…");
+  consultarFamilia();
+  pollId=setInterval(consultarFamilia,5000);
 }
-
-function detenerReloj(){
- if(relojGPS!==null){
-  navigator.geolocation.clearWatch(relojGPS);
-  relojGPS=null;
- }
-
- actualizacionGPS=false;
-
- const boton=document.getElementById("btnIniciar");
- if(boton)boton.disabled=false;
-}
-
-/* INICIAR SESIÓN */
-
-async function entrar(){
- const email=document.getElementById("correo").value.trim();
- const password=document.getElementById("clave").value;
- const boton=document.getElementById("btnLogin");
- const estado=document.getElementById("loginEstado");
-
- if(!email||!password){
-  estado.textContent="Ingresa tu correo y contraseña.";
-  return;
- }
-
- boton.disabled=true;
- estado.textContent="Ingresando...";
-
- try{
-  const {error}=await cliente.auth.signInWithPassword({
-   email:email,
-   password:password
-  });
-
-  if(error)throw error;
-
-  estado.textContent="¡Sesión iniciada correctamente!";
-
- }catch(error){
-  estado.textContent="No se pudo ingresar: "+error.message;
- }finally{
-  boton.disabled=false;
- }
-}
-
-/* CARGAR EVENTO DE ADMINISTRACIÓN */
-
-async function cargarEventoAdmin(){
- const estado=document.getElementById("adminEstado");
-
- const {data,error}=await cliente
-  .from("gps_eventos")
-  .select("id,token")
-  .eq("activo",true)
-  .order("creado_en",{ascending:false})
-  .limit(1)
-  .maybeSingle();
-
- if(error){
-  estado.textContent="No se pudo consultar el evento: "+error.message;
-  return;
- }
-
- if(data){
-  eventoActual=data;
-  mostrarEnlace();
- }else{
-  eventoActual=null;
-  enlaceActual="";
-  document.getElementById("zonaEnlace").style.display="none";
- }
-}
-
-/* CREAR EVENTO */
-
-async function crearEvento(){
- const {data:{session}}=await cliente.auth.getSession();
-
- if(!session){
-  alert("Primero debes iniciar sesión.");
-  return;
- }
-
- if(relojGPS!==null){
-  alert("Finaliza la transmisión anterior antes de crear otro evento.");
-  return;
- }
-
- const estado=document.getElementById("adminEstado");
- estado.textContent="Creando evento...";
-
- try{
-  const {error:errorAnterior}=await cliente
-   .from("gps_eventos")
-   .update({activo:false})
-   .eq("activo",true);
-
-  if(errorAnterior)throw errorAnterior;
-
-  const {data,error}=await cliente
-   .from("gps_eventos")
-   .insert({
-    activo:true,
-    mensaje:"El Viejito Pascuero está en camino."
-   })
-   .select("id,token")
-   .single();
-
-  if(error)throw error;
-
-  eventoActual=data;
-  mostrarEnlace();
-
-  estado.textContent=
-   "¡Nuevo evento creado! Ahora puedes iniciar la transmisión.";
-
- }catch(error){
-  estado.textContent="No se pudo crear el evento: "+error.message;
- }
-}
-
-/* COPIAR ENLACE */
-
-async function copiarEnlace(){
- if(!enlaceActual)return;
-
- try{
-  await navigator.clipboard.writeText(enlaceActual);
-
-  document.getElementById("adminEstado").textContent=
-   "¡Enlace copiado! Ya puedes enviarlo por WhatsApp.";
-
- }catch(error){
-  const campo=document.createElement("textarea");
-  campo.value=enlaceActual;
-  document.body.appendChild(campo);
-  campo.select();
-
-  const copiado=document.execCommand("copy");
-  campo.remove();
-
-  document.getElementById("adminEstado").textContent=
-   copiado
-    ?"¡Enlace copiado! Ya puedes compartirlo."
-    :"Mantén pulsado el enlace para copiarlo.";
- }
-}
-
-/* TRANSMISIÓN GPS */
-
-function iniciarGPS(){
- if(!eventoActual){
-  alert("Primero debes crear un nuevo evento.");
-  return;
- }
-
- if(relojGPS!==null)return;
-
- if(!navigator.geolocation){
-  alert("Este teléfono no permite obtener ubicación GPS.");
-  return;
- }
-
- const estado=document.getElementById("adminEstado");
- const boton=document.getElementById("btnIniciar");
-
- boton.disabled=true;
- estado.textContent="Solicitando ubicación del teléfono...";
-
- relojGPS=navigator.geolocation.watchPosition(
-  async function(pos){
-
-   // Evita enviar varias ubicaciones al mismo tiempo.
-   if(actualizacionGPS)return;
-
-   actualizacionGPS=true;
-
-   try{
-    const {error}=await cliente
-     .from("gps_eventos")
-     .update({
-      latitud:pos.coords.latitude,
-      longitud:pos.coords.longitude,
-      precision_metros:pos.coords.accuracy,
-      activo:true,
-      actualizado_en:new Date().toISOString()
-     })
-     .eq("id",eventoActual.id);
-
-    if(error)throw error;
-
-    estado.textContent=
-     "🎄 ¡Transmitiendo! El tren está compartiendo su ubicación.";
-
-   }catch(error){
-    estado.textContent=
-     "Error al enviar ubicación: "+error.message;
-   }finally{
-    actualizacionGPS=false;
-   }
-  },
-
-  function(error){
-   let mensaje="No se pudo obtener la ubicación.";
-
-   if(error.code===1){
-    mensaje="Permiso de ubicación denegado. Revisa los permisos de Chrome.";
-   }
-
-   if(error.code===2){
-    mensaje="No se pudo detectar la ubicación. Comprueba el GPS del teléfono.";
-   }
-
-   if(error.code===3){
-    mensaje="Se agotó el tiempo de espera. Intenta nuevamente.";
-   }
-
-   estado.textContent=mensaje;
-   detenerReloj();
-  },
-
-  {
-   enableHighAccuracy:true,
-   maximumAge:5000,
-   timeout:20000
-  }
- );
-}
-
-/* FINALIZAR EVENTO */
-
-async function finalizarEvento(){
- if(!eventoActual){
-  alert("No hay un evento activo.");
-  return;
- }
-
- if(finalizando)return;
-
- if(!confirm("¿Quieres finalizar este evento? El enlace dejará de mostrar la ubicación.")){
-  return;
- }
-
- finalizando=true;
- detenerReloj();
-
- const estado=document.getElementById("adminEstado");
- estado.textContent="Finalizando evento...";
-
- try{
-  const {error}=await cliente
-   .from("gps_eventos")
-   .update({activo:false})
-   .eq("id",eventoActual.id);
-
-  if(error)throw error;
-
-  eventoActual=null;
-  enlaceActual="";
-
-  document.getElementById("zonaEnlace").style.display="none";
-
-  estado.textContent=
-   "Evento finalizado. El enlace anterior ya no muestra el recorrido.";
-
- }catch(error){
-  estado.textContent="No se pudo finalizar: "+error.message;
- }finally{
-  finalizando=false;
- }
-}
-
-/* CERRAR SESIÓN */
-
-async function salir(){
- detenerReloj();
-
- const {error}=await cliente.auth.signOut();
-
- if(error){
-  document.getElementById("adminEstado").textContent=
-   "No se pudo cerrar la sesión: "+error.message;
- }
-}
-
-/* CONSULTA GPS PARA LAS FAMILIAS */
-
 async function consultarFamilia(){
- if(!tokenFamilia||consultaEnCurso)return;
-
- consultaEnCurso=true;
-
- const estado=document.getElementById("estado");
- let temporizador=null;
-
- try{
-  const consulta=cliente.rpc(
-   "obtener_evento_gps",
-   {p_token:tokenFamilia}
-  );
-
-  const limite=new Promise((_,rechazar)=>{
-   temporizador=setTimeout(()=>{
-    rechazar(new Error("La conexión tardó demasiado. Revisa internet."));
-   },12000);
+  if(!tokenFamilia)return;
+  const {data,error}=await db.rpc("obtener_evento_gps",{p_token:tokenFamilia});
+  if(error){estadoFamilia("No se pudo consultar el evento: "+error.message);return}
+  const e=Array.isArray(data)?data[0]:data;
+  if(!e){estadoFamilia("No encontramos este evento. Revisa que el enlace esté correcto.");return}
+  if(e.activo===false){estadoFamilia("Este recorrido ha finalizado.");return}
+  document.getElementById("familyMessage").textContent=e.mensaje||"El tren está preparando su recorrido.";
+  if(e.latitud!=null&&e.longitud!=null){
+    mostrarPosicion(e.latitud,e.longitud,e.precision_metros);
+    estadoFamilia("¡Tren en camino! Ubicación actualizada.");
+  }else estadoFamilia("Evento conectado. Esperando primera ubicación…");
+}
+async function iniciarSesion(){
+  const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
+  if(!email||!password){alert("Ingresa correo y contraseña.");return}
+  const b=document.getElementById("loginBtn");b.disabled=true;
+  const {data,error}=await db.auth.signInWithPassword({email,password});b.disabled=false;
+  if(error){alert("No se pudo ingresar: "+error.message);return}
+  usuario=data.user;mostrarAdmin();await cargarEventoActivo();
+}
+function mostrarAdmin(){
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("adminControls").classList.remove("hidden");
+  estadoAdmin("Sesión iniciada. Crea un evento para comenzar.");
+}
+async function cargarEventoActivo(){
+  const {data,error}=await db.from("gps_eventos").select("*").eq("activo",true).order("creado_en",{ascending:false}).limit(1);
+  if(error){estadoAdmin("Error al cargar evento: "+error.message);return}
+  if(data&&data.length){eventoActual=data[0];mostrarEvento()}
+}
+async function crearEvento(){
+  if(!usuario){alert("Primero inicia sesión.");return}
+  if(eventoActual&&eventoActual.activo){alert("Ya existe un evento activo. Finalízalo antes de crear otro.");return}
+  const token=generarToken(),mensaje=document.getElementById("mensaje").value.trim()||"¡El tren ya está en camino!";
+  const {data,error}=await db.from("gps_eventos").insert({token,activo:true,mensaje}).select().single();
+  if(error){estadoAdmin("No se pudo crear el evento: "+error.message);return}
+  eventoActual=data;ultimaPosicion=null;primeraUbicacion=false;mostrarEvento();
+}
+function generarToken(){return (crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,"")}
+function mostrarEvento(){
+  if(!eventoActual)return;
+  const url=location.origin+location.pathname+"?evento="+encodeURIComponent(eventoActual.token);
+  document.getElementById("shareLink").textContent=url;
+  document.getElementById("shareArea").classList.remove("hidden");
+  estadoAdmin("Evento activo. Pulsa “Iniciar GPS” para compartir tu ubicación en vivo.");
+}
+async function copiarEnlace(){
+  const t=document.getElementById("shareLink").textContent;
+  try{await navigator.clipboard.writeText(t);alert("Enlace copiado. Envíalo a las familias.");}
+  catch(e){prompt("Copia este enlace:",t)}
+}
+async function iniciarGPS(){
+  if(!eventoActual){alert("Primero crea un evento.");return}
+  if(!navigator.geolocation){estadoAdmin("Este navegador no permite usar GPS.");return}
+  if(!window.isSecureContext){estadoAdmin("El GPS requiere abrir esta página mediante HTTPS.");return}
+  if(watchId!==null)navigator.geolocation.clearWatch(watchId);
+  estadoAdmin("Solicitando ubicación GPS del teléfono…");
+  watchId=navigator.geolocation.watchPosition(async pos=>{
+    const lat=pos.coords.latitude,lon=pos.coords.longitude,precision=pos.coords.accuracy;
+    mostrarPosicion(lat,lon,precision);
+    estadoAdmin("GPS transmitiendo. Precisión aproximada: "+Math.round(precision)+" m.");
+    const {error}=await db.from("gps_eventos").update({latitud:lat,longitud:lon,precision_metros:precision,actualizado_en:new Date().toISOString()}).eq("id",eventoActual.id);
+    if(error)estadoAdmin("GPS local activo, pero no se pudo enviar a las familias: "+error.message);
+  },err=>{
+    const mensajes={1:"Permite el acceso a la ubicación en el teléfono.",2:"No se pudo determinar la ubicación GPS.",3:"Se agotó el tiempo al buscar GPS."};
+    estadoAdmin("Error GPS: "+(mensajes[err.code]||err.message));
+  },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+}
+async function finalizarEvento(){
+  if(!eventoActual)return;
+  if(!confirm("¿Finalizar este recorrido?"))return;
+  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}
+  const {error}=await db.from("gps_eventos").update({activo:false,actualizado_en:new Date().toISOString()}).eq("id",eventoActual.id);
+  if(error){estadoAdmin("No se pudo finalizar: "+error.message);return}
+  eventoActual=null;document.getElementById("shareArea").classList.add("hidden");estadoAdmin("Recorrido finalizado.");
+}
+async function cerrarSesion(){
+  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}
+  await db.auth.signOut();usuario=null;eventoActual=null;
+  document.getElementById("adminControls").classList.add("hidden");
+  document.getElementById("loginBox").classList.remove("hidden");
+  estadoAdmin("Sesión cerrada.");
+}
+async function restaurarSesion(){
+  const {data}=await db.auth.getSession();
+  if(data.session){usuario=data.session.user;mostrarAdmin();await cargarEventoActivo()}
+}
+if(tokenFamilia){modoFamilia()}else{
+  db.auth.onAuthStateChange((event,session)=>{
+    if(session&&!usuario){usuario=session.user;mostrarAdmin();cargarEventoActivo()}
   });
-
-  const {data,error}=await Promise.race([consulta,limite]);
-
-  if(error)throw error;
-
-  const fila=Array.isArray(data)?data[0]:data;
-
-  if(!fila){
-   estado.textContent=
-    "No encontramos este evento. El enlace podría estar vencido o incompleto.";
-
-   document.getElementById("mensaje").textContent=
-    "Solicita al organizador un enlace actualizado. 🎄";
-
-   return;
-  }
-
-  document.getElementById("mensaje").textContent=
-   fila.mensaje||"El Viejito Pascuero está en camino.";
-
-  const latRaw=fila.latitud??fila.latitude??fila.lat;
-  const lonRaw=fila.longitud??fila.longitude??fila.lon??fila.lng;
-
-  const lat=(latRaw===null||latRaw===undefined||latRaw==="")
-   ?NaN:Number(latRaw);
-
-  const lon=(lonRaw===null||lonRaw===undefined||lonRaw==="")
-   ?NaN:Number(lonRaw);
-
-  if(
-   Number.isFinite(lat)&&
-   Number.isFinite(lon)&&
-   Math.abs(lat)<=90&&
-   Math.abs(lon)<=180
-  ){
-   mostrarPosicion(lat,lon);
-   estado.textContent="🎄 ¡El tren está en camino!";
-  }else{
-   estado.textContent=
-    "🎅 Evento conectado. Esperando la primera ubicación del tren...";
-  }
-
- }catch(error){
-  estado.textContent=
-   "Error de conexión: "+(error.message||"No se pudo consultar el recorrido.");
-
- }finally{
-  if(temporizador!==null)clearTimeout(temporizador);
-  consultaEnCurso=false;
- }
+  restaurarSesion();
 }
-
-/* PREPARAR PANTALLA */
-
-async function prepararPantalla(){
-
- if(tokenFamilia){
-
-  document.getElementById("login").style.display="none";
-  document.getElementById("admin").style.display="none";
-  document.getElementById("familia").style.display="block";
-
-  mostrarEstado("Conectando con el recorrido...");
-
-  await consultarFamilia();
-
-  consultaFamilia=setInterval(
-   consultarFamilia,
-   5000
-  );
-
- }else{
-
-  const {data,error}=await cliente.auth.getSession();
-
-  if(error){
-   document.getElementById("loginEstado").textContent=
-    "Error al comprobar la sesión: "+error.message;
-   return;
-  }
-
-  if(data.session){
-   document.getElementById("login").style.display="none";
-   document.getElementById("admin").style.display="block";
-   await cargarEventoAdmin();
-  }else{
-   document.getElementById("login").style.display="block";
-   document.getElementById("admin").style.display="none";
-  }
- }
-}
-
-/* CAMBIOS DE SESIÓN */
-
-cliente.auth.onAuthStateChange((event,session)=>{
-
- if(tokenFamilia)return;
-
- if(session){
-  document.getElementById("login").style.display="none";
-  document.getElementById("admin").style.display="block";
-
-  if(event==="SIGNED_IN"){
-   setTimeout(cargarEventoAdmin,0);
-  }
-
- }else{
-  detenerReloj();
-
-  document.getElementById("admin").style.display="none";
-  document.getElementById("login").style.display="block";
-  document.getElementById("clave").value="";
-
-  eventoActual=null;
-  enlaceActual="";
-
-  document.getElementById("zonaEnlace").style.display="none";
- }
-});
-
-/* AJUSTAR MAPA EN MÓVILES */
-
-window.addEventListener("load",()=>{
- setTimeout(()=>{
-  mapa.invalidateSize();
- },300);
-});
-
-window.addEventListener("resize",()=>{
- mapa.invalidateSize();
-});
-
-prepararPantalla();
-
+window.addEventListener("load",()=>setTimeout(()=>mapa.invalidateSize(),300));
+window.addEventListener("resize",()=>mapa.invalidateSize());
 </script>
 </body>
 </html>
